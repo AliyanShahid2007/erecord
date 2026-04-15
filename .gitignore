@@ -1,0 +1,23 @@
+# Dependencies
+node_modules/
+vendor/
+
+# Sensitive files
+config/database.php
+.env
+*.env
+
+# Uploads (user data)
+assets/uploads/*
+!assets/uploads/.gitkeep
+
+# Logs
+logs/
+*.log
+
+# Runtime
+.wrangler/
+dist/
+*.tar.gz
+*.zip
+.pm2/
