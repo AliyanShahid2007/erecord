@@ -8,11 +8,11 @@ function getParentChildren($pdo,$cid,$uid,$email) {
     $stmt=$pdo->prepare("SELECT * FROM parents WHERE user_id=? AND coaching_id=?");
     $stmt->execute([$uid,$cid]); $p=$stmt->fetch();
     if ($p) {
-        $s=$pdo->prepare("SELECT s.*,c.name as course_name FROM students s LEFT JOIN courses c ON c.id=s.course_id LEFT JOIN student_parents sp ON sp.student_id=s.id WHERE sp.parent_id=? AND s.coaching_id=?");
-        $s->execute([$p['id'],$cid]); $r=$s->fetchAll(); if (!empty($r)) return $r;
+        $stmt2 = $pdo->prepare("SELECT s.*,c.name as course_name FROM students s LEFT JOIN courses c ON c.id=s.course_id LEFT JOIN student_parents sp ON sp.student_id=s.id WHERE sp.parent_id=? AND s.coaching_id=?");
+        $stmt2->execute([$p['id'],$cid]); $r = $stmt2->fetchAll(); if (!empty($r)) return $r;
     }
-    $s=$pdo->prepare("SELECT s.*,c.name as course_name FROM students s LEFT JOIN courses c ON c.id=s.course_id WHERE s.coaching_id=? AND (s.parent_email=? OR s.parent_phone=?)");
-    $s->execute([$cid,$email,$email]); return $s->fetchAll();
+    $stmt2 = $pdo->prepare("SELECT s.*,c.name as course_name FROM students s LEFT JOIN courses c ON c.id=s.course_id WHERE s.coaching_id=? AND (s.parent_email=? OR s.parent_phone=?)");
+    $stmt2->execute([$cid,$email,$email]); return $stmt2->fetchAll();
 }
 $children = getParentChildren($pdo,$cid,$_SESSION['user_id'],$_SESSION['email']);
 $sel_id   = (int)($_GET['student_id'] ?? ($children[0]['id'] ?? 0));
@@ -45,7 +45,10 @@ startPage("Results", "View exam results");
 <?php if ($selected && !empty($results)):
     $total_pct = array_sum(array_column($results,'percentage'));
     $avg_pct   = count($results) > 0 ? round($total_pct/count($results),1) : 0;
-    $passed    = count(array_filter($results,fn($r)=>$r['is_pass']));
+    $passed    = 0;
+    foreach ($results as $r) {
+        if ($r['status']==='pass') $passed++;
+    }
 ?>
 <!-- Summary Cards -->
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:16px;margin-bottom:24px;">
@@ -88,7 +91,7 @@ startPage("Results", "View exam results");
                     </div>
                 </td>
                 <td><span style="font-size:16px;font-weight:700;color:var(--primary);"><?=$r['grade']??'—'?></span></td>
-                <td><span class="badge badge-<?=$r['is_pass']?'success':'danger'?>"><?=$r['is_pass']?'Pass':'Fail'?></span></td>
+                <td><span class="badge badge-<?=$r['status']==='pass'?'success':'danger'?>"><?=$r['status']==='pass'?'Pass':'Fail'?></span></td>
             </tr>
             <?php endforeach; ?>
             </tbody>

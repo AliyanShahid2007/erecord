@@ -64,6 +64,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <p>Multi Coaching Center Management Platform</p>
         </div>
         
+        <?php if (isset($_GET['expired']) && $_GET['expired']): ?>
+        <div class="alert alert-danger" style="border-left:4px solid #dc2626;">
+            <i class="fas fa-exclamation-triangle"></i>
+            <strong>Subscription Expired!</strong> Your coaching subscription has expired. Please contact super admin to renew.
+        </div>
+        <?php endif; ?>
         <?php if ($error): ?>
         <div class="alert alert-danger">
             <i class="fas fa-exclamation-circle"></i>

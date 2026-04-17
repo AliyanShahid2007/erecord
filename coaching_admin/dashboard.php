@@ -5,6 +5,19 @@ require_once __DIR__ . '/../includes/auth.php';
 require_once __DIR__ . '/../includes/layout.php';
 requireRole('coaching_admin', BASE_URL . 'index.php');
 
+// Post-login subscription expiry check (extra safety)
+$pdo_check = getPDO();
+$cid_check = getCoachingId();
+$coaching_info = $pdo_check->prepare("SELECT subscription_expires FROM coachings WHERE id=?");
+$coaching_info->execute([$cid_check]);
+$coaching_info = $coaching_info->fetch();
+if ($coaching_info && $coaching_info['subscription_expires'] && strtotime($coaching_info['subscription_expires']) < time()) {
+    logActivity('access_denied', 'Expired subscription access attempt to dashboard');
+    session_destroy();
+    header('Location: ' . BASE_URL . 'index.php?expired=1');
+    exit;
+}
+
 $pdo = getPDO();
 $cid = getCoachingId();
 

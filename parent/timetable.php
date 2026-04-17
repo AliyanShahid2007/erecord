@@ -6,8 +6,10 @@ $pdo = getPDO(); $cid = getCoachingId();
 
 function getParentChildren($pdo,$cid,$uid,$email) {
     $stmt=$pdo->prepare("SELECT * FROM parents WHERE user_id=? AND coaching_id=?"); $stmt->execute([$uid,$cid]); $p=$stmt->fetch();
-    if ($p) { $s=$pdo->prepare("SELECT s.*,c.name as course_name FROM students s LEFT JOIN courses c ON c.id=s.course_id LEFT JOIN student_parents sp ON sp.student_id=s.id WHERE sp.parent_id=? AND s.coaching_id=?"); $s->execute([$p['id'],$cid]); $r=$s->fetchAll(); if(!empty($r)) return $r; }
-    $s=$pdo->prepare("SELECT s.*,c.name as course_name FROM students s LEFT JOIN courses c ON c.id=s.course_id WHERE s.coaching_id=? AND (s.parent_email=? OR s.parent_phone=?)"); $s->execute([$cid,$email,$email]); return $s->fetchAll();
+    if ($p) {
+        $stmt2=$pdo->prepare("SELECT s.*,c.name as course_name FROM students s LEFT JOIN courses c ON c.id=s.course_id LEFT JOIN student_parents sp ON sp.student_id=s.id WHERE sp.parent_id=? AND s.coaching_id=?"); $stmt2->execute([$p['id'],$cid]); $r=$stmt2->fetchAll(); if(!empty($r)) return $r;
+    }
+    $stmt2=$pdo->prepare("SELECT s.*,c.name as course_name FROM students s LEFT JOIN courses c ON c.id=s.course_id WHERE s.coaching_id=? AND (s.parent_email=? OR s.parent_phone=?)"); $stmt2->execute([$cid,$email,$email]); return $stmt2->fetchAll();
 }
 $children=getParentChildren($pdo,$cid,$_SESSION['user_id'],$_SESSION['email']);
 $sel_id=(int)($_GET['student_id']??($children[0]['id']??0));

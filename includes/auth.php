@@ -59,7 +59,7 @@ function login($email, $password, $role) {
             return ['success' => true, 'role' => 'super_admin'];
         }
     } else {
-        $stmt = $pdo->prepare("SELECT u.*, c.name as coaching_name, c.status as coaching_status FROM users u LEFT JOIN coachings c ON c.id = u.coaching_id WHERE u.email = ? AND u.role = ?");
+        $stmt = $pdo->prepare("SELECT u.*, c.name as coaching_name, c.status as coaching_status, c.subscription_expires FROM users u LEFT JOIN coachings c ON c.id = u.coaching_id WHERE u.email = ? AND u.role = ?");
         $stmt->execute([$email, $role]);
         $user = $stmt->fetch();
         if ($user && password_verify($password, $user['password'])) {
@@ -68,6 +68,10 @@ function login($email, $password, $role) {
             }
             if ($user['coaching_status'] !== 'active') {
                 return ['success' => false, 'message' => 'Your coaching center account is inactive.'];
+            }
+            // Subscription expiry check for coaching admins
+            if ($user['role'] === 'coaching_admin' && $user['subscription_expires'] && strtotime($user['subscription_expires']) < time()) {
+                return ['success' => false, 'message' => 'Your coaching subscription has expired. Please ask super admin to renew it for login access.'];
             }
             $_SESSION['user_id'] = $user['id'];
             $_SESSION['role'] = $user['role'];
@@ -177,3 +181,4 @@ function timeAgo($datetime) {
     if ($diff->i > 0) return $diff->i . ' minute(s) ago';
     return 'Just now';
 }
+?>

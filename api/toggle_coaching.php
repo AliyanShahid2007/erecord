@@ -6,9 +6,14 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     jsonResponse(['success' => false, 'message' => 'Invalid request method'], 405);
 }
 
-$input = json_decode(file_get_contents('php://input'), true);
-$id = $input['id'] ?? null;
-$status = $input['status'] ?? null;
+$id = $_POST['id'] ?? null;
+$status = $_POST['status'] ?? null;
+
+if (!$id || !$status) {
+    $input = json_decode(file_get_contents('php://input'), true);
+    $id = $id ?: ($input['id'] ?? null);
+    $status = $status ?: ($input['status'] ?? null);
+}
 
 if (!$id || !in_array($status, ['active', 'inactive', 'suspended'])) {
     jsonResponse(['success' => false, 'message' => 'Invalid parameters'], 400);

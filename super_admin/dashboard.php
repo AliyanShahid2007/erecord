@@ -194,6 +194,7 @@ startPage('Super Admin Dashboard', 'System Overview & Management');
     </div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
 // Registration Chart
 const ctx1 = document.getElementById('registrationChart').getContext('2d');
